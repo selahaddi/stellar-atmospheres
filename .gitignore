@@ -1,0 +1,28 @@
+# Go backend files
+main.go
+go.mod
+go.sum
+baslat.bat
+
+# Python scripts
+*.py
+
+# Image files (if you want to exclude jpgs)
+*.jpeg
+*.jpg
+
+# PDF
+*.pdf
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs
+*.log

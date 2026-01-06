@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Opasite (Donukluk) Mekanizmaları</title>
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --bg-color: #0d1117;
+            --text-color: #c9d1d9;
+            --accent-color: #f78166;
+            --panel-bg: #161b22;
+            --border-color: #30363d;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding-bottom: 50px;
+        }
+
+        /* Navigation */
+        .navbar {
+            background-color: var(--panel-bg);
+            padding: 15px 30px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .navbar h1 {
+            margin: 0;
+            font-size: 1.2rem;
+            color: var(--accent-color);
+        }
+
+        .nav-links a {
+            color: var(--text-color);
+            text-decoration: none;
+            margin-left: 20px;
+            font-weight: 500;
+            padding: 5px 10px;
+            border-radius: 5px;
+            transition: background 0.2s;
+        }
+
+        .nav-links a:hover {
+            background-color: var(--border-color);
+        }
+
+        .nav-links a.active {
+            color: var(--accent-color);
+            background-color: rgba(247, 129, 102, 0.1);
+        }
+
+        /* Content */
+        .content {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .top-desc {
+            text-align: center;
+            margin-bottom: 40px;
+            font-size: 1.1em;
+            color: #8b949e;
+            line-height: 1.7;
+        }
+
+        .mechanism-card {
+            background-color: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 35px;
+            display: flex;
+            gap: 30px;
+            align-items: flex-start;
+            flex-wrap: wrap;
+        }
+
+        .mech-info {
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .mech-vis {
+            flex: 1;
+            min-width: 300px;
+            background: #000;
+            border-radius: 8px;
+            border: 1px solid #333;
+            height: 280px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        h2 {
+            color: #fff;
+            margin-top: 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.4em;
+        }
+
+        .tag {
+            font-size: 0.5em;
+            background: #333;
+            padding: 3px 10px;
+            border-radius: 4px;
+            color: #aaa;
+            vertical-align: middle;
+        }
+
+        p {
+            line-height: 1.7;
+            color: #c9d1d9;
+        }
+
+        canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .formula-box {
+            background: #21262d;
+            padding: 12px 18px;
+            border-radius: 6px;
+            text-align: center;
+            font-size: 1.1em;
+            margin: 12px 0;
+            border-left: 3px solid var(--accent-color);
+        }
+
+        .info-box {
+            background: rgba(247, 129, 102, 0.1);
+            border-left: 3px solid var(--accent-color);
+            padding: 12px 18px;
+            margin: 15px 0;
+            border-radius: 5px;
+            font-size: 0.95em;
+        }
+
+        .energy-diagram {
+            background: #000;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+            border: 1px solid #333;
+        }
+
+        .chart-container {
+            background: #000;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 20px;
+            height: 250px;
+        }
+
+        .highlight-important {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 20px rgba(247, 129, 102, 0.3);
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <h1>Opasite Mekanizmaları</h1>
+        <div class="nav-links">
+            <a href="radiative_transfer.html">Simülasyon</a>
+            <a href="solar_layers.html">Güneş</a>
+            <a href="theoretical_models.html">Modeller</a>
+            <a href="opacity_mechanisms.html" class="active">Opasite</a>
+        </div>
+    </nav>
+
+    <div class="content">
+        <p class="top-desc">
+            Yıldız atmosferinin ışığı nasıl "yuttuğunu" veya "yolundan saptırdığını" belirleyen 5 temel atomik
+            mekanizma.<br>
+            Her birinin fiziksel temelleri, enerji seviyeleri ve tesir kesitleri aşağıda detaylıca açıklanmıştır.
+        </p>
+
+        <!-- 1. Bound-Bound -->
+        <div class="mechanism-card">
+            <div class="mech-info">
+                <h2>1. Bağlı-Bağlı (Bound-Bound) <span class="tag">B-B</span></h2>
+                <p>Bir foton, atomdaki bir elektronu alt enerji seviyesinden üst seviyeye uyarır (excitation).</p>
+
+                <div class="formula-box">
+                    \( h\nu = E_2 - E_1 \)
+                </div>
+
+                <p><strong>Sonuç:</strong> Foton tamamen yok olur. Enerjisi elektronun potansiyel enerjisine dönüşür.
+                </p>
+
+                <div class="info-box">
+                    <strong>🔬 Spektral Çizgiler:</strong> Bu olay sadece belirli frekanslarda olur çünkü enerji
+                    seviyeleri kuantize edilmiştir. Bu nedenle yıldız spektrumlarında <strong>keskin soğurma
+                        çizgileri</strong> görürüz (örn: Balmer serisi, Na D çizgileri).
+                </div>
+
+                <p><strong>Tesir Kesiti:</strong> Einstein A ve B katsayıları ile belirlenir:</p>
+                <div class="formula-box">
+                    \( \sigma_{\rm BB} \propto \frac{g_2}{g_1} B_{12} \phi(\nu) \)
+                </div>
+                <p style="font-size: 0.9em;">Burada \(\phi(\nu)\) çizgi profil fonksiyonudur (Doppler veya Lorentz
+                    genişlemesi).</p>
+            </div>
+            <div class="mech-vis">
+                <canvas id="c_bb"></canvas>
+            </div>
+        </div>
+
+        <div class="chart-container">
+            <canvas id="bbCrossSection"></canvas>
+        </div>
+
+        <!-- 2. Bound-Free -->
+        <div class="mechanism-card">
+            <div class="mech-info">
+                <h2>2. Bağlı-Serbest (Bound-Free) <span class="tag">B-F</span></h2>
+                <p>Diğer adıyla <strong>Fotoiyonizasyon</strong>. Gelen foton o kadar güçlüdür ki (yüksek enerji),
+                    elektronu atomdan tamamen koparır.</p>
+
+                <div class="formula-box">
+                    \( h\nu \geq \chi_{\rm ion} + \frac{1}{2}m_e v^2 \)
+                </div>
+
+                <p>Burada \(\chi_{\rm ion}\) iyonlaşma enerjisi, \(v\) serbest elektronun hızıdır.</p>
+
+                <p><strong>Sonuç:</strong> Serbest bir elektron ve bir iyon oluşur. Bu olay genelde sıcak yıldızların
+                    derinliklerinde baskındır.</p>
+
+                <div class="info-box">
+                    <strong>⚡ Eşik Enerjisi:</strong> Hidrojen için \(\chi = 13.6 \, \text{eV}\) (UV bölgede). Daha ağır
+                    elementlerin iç kabukları için eşik enerjisi çok daha yüksektir (örn: K-kabuk iyonlaşması
+                    X-ışınlarında).
+                </div>
+
+                <p><strong>Tesir Kesiti (Kramers Formülü):</strong></p>
+                <div class="formula-box">
+                    \( \sigma_{\rm BF}(\nu) \propto Z^4 n^{-3} \nu^{-3} \quad (\nu > \nu_0) \)
+                </div>
+                <p style="font-size: 0.9em;">Frekans arttıkça tesir kesiti azalır (\(\nu^{-3}\)).</p>
+            </div>
+            <div class="mech-vis">
+                <canvas id="c_bf"></canvas>
+            </div>
+        </div>
+
+        <!-- 3. Free-Free -->
+        <div class="mechanism-card">
+            <div class="mech-info">
+                <h2>3. Serbest-Serbest (Free-Free) <span class="tag">F-F</span></h2>
+                <p>Serbest bir elektron, bir iyonun elektrik alanından geçerken yörüngesi bükülür. Bu ivmelenme
+                    sırasında enerji alışverişi olur (foton yutabilir veya yayabilir).</p>
+
+                <div class="formula-box">
+                    \( E_{\rm kin,final} = E_{\rm kin,initial} + h\nu \)
+                </div>
+
+                <p><strong>Sonuç:</strong> Buna "Frenleme Işınımı" (Bremsstrahlung) da denir. Elektron serbest kalmaya
+                    devam eder, sadece hızı değişir.</p>
+
+                <div class="info-box">
+                    <strong>🌡️ Sıcaklık Bağımlılığı:</strong> Free-free opasite sıcaklıkla güçlü şekilde artar:
+                    \(\kappa_{\rm ff} \propto T^{-7/2}\). Bu nedenle çok sıcak yıldızlarda (O, B tipi) önemlidir.
+                </div>
+
+                <p><strong>Tesir Kesiti (Gaunt Faktörü ile):</strong></p>
+                <div class="formula-box">
+                    \( \sigma_{\rm ff} \propto Z^2 n_e n_i T^{-1/2} \nu^{-3} g_{ff} \)
+                </div>
+                <p style="font-size: 0.9em;">\(g_{ff}\) kuantum düzeltmesi için Gaunt faktörüdür.</p>
+            </div>
+            <div class="mech-vis">
+                <canvas id="c_ff"></canvas>
+            </div>
+        </div>
+
+        <!-- 4. Scattering -->
+        <div class="mechanism-card">
+            <div class="mech-info">
+                <h2>4. Elektron Saçılması <span class="tag">Scattering</span></h2>
+                <p>Foton serbest elektrona çarpar ve yön değiştirir ancak enerji kaybetmez (elastik saçılma). Bu
+                    <strong>Thomson Saçılması</strong> olarak bilinir.
+                </p>
+
+                <div class="formula-box">
+                    \( \sigma_T = \frac{8\pi}{3} r_e^2 = 6.65 \times 10^{-25} \, \text{cm}^2 \)
+                </div>
+
+                <p>Burada \(r_e = e^2/(m_e c^2)\) klasik elektron yarıçapıdır.</p>
+
+                <p><strong>Önemi:</strong> Çok sıcak yıldızlarda (O ve B tipi) elektronlar tamamen serbest olduğu için
+                    elektron saçılması <strong>dominant opasite kaynağıdır</strong>.</p>
+
+                <div class="info-box">
+                    <strong>📊 Frekans Bağımsızlığı:</strong> Thomson tesir kesiti frekanstan bağımsızdır! Bu nedenle
+                    sıcak yıldızların spektrumları "gri" davranış gösterir. Ancak çok yüksek enerjilerde (X-ışını)
+                    Compton saçılması devreye girer.
+                </div>
+
+                <p><strong>Polarizasyon:</strong> Saçılan ışık kısmen polarize olur, bu da yıldız atmosferlerinin
+                    yapısını incelemek için kullanılır.</p>
+            </div>
+            <div class="mech-vis">
+                <canvas id="c_sc"></canvas>
+            </div>
+        </div>
+
+        <!-- 5. H- Absorption -->
+        <div class="mechanism-card highlight-important">
+            <div class="mech-info">
+                <h2>5. Negatif Hidrojen (H⁻) <span class="tag"
+                        style="background:var(--accent-color); color:#fff; font-weight:bold;">ÖNEMLİ</span></h2>
+                <p>Güneş gibi \((T \approx 6000 \, \text{K})\) yıldızlarda donukluğun baş sorumlusudur!</p>
+
+                <p>Nötr bir Hidrojen atomu, ortamdan geçen "serseri" bir elektronu zayıfça yakalayarak <strong>H⁻
+                        iyonu</strong> oluşturur:</p>
+
+                <div class="formula-box">
+                    \( \text{H} + e^- \rightarrow \text{H}^- + 0.75 \, \text{eV} \)
+                </div>
+
+                <p>Bu iyon çok kararsızdır (bağlanma enerjisi sadece 0.75 eV). En ufak bir foton (görünür ışık)
+                    çarptığında ikinci elektronu fırlatıp tekrar nötr olur:</p>
+
+                <div class="formula-box">
+                    \( \text{H}^- + h\nu \rightarrow \text{H} + e^- \quad (h\nu > 0.75 \, \text{eV}) \)
+                </div>
+
+                <div class="info-box">
+                    <strong>🌟 Güneş'te Baskınlık:</strong> H⁻ iyonu Güneş'in görünür bölgedeki toplam opasitesinin
+                    <strong>%90'ından fazlasını</strong> oluşturur! Bu nedenle Güneş'in rengini belirleyen asıl etken
+                    H⁻'dır. 1939'da Wildt tarafından keşfedildi.
+                </div>
+
+                <p><strong>Optimum Sıcaklık:</strong> H⁻ opasitesi \(T \approx 5000-8000 \, \text{K}\) aralığında
+                    maksimuma ulaşır. Daha soğuk yıldızlarda H⁻ oluşmaz (serbest elektron yok), daha sıcak yıldızlarda H
+                    kendisi iyonlaşır.</p>
+
+                <div class="formula-box">
+                    \( \kappa_{\text{H}^-} \propto n_{\text{H}} n_e P_e^{1/2} T^{-2.5} \)
+                </div>
+            </div>
+            <div class="mech-vis">
+                <canvas id="c_hm"></canvas>
+            </div>
+        </div>
+
+        <div class="chart-container">
+            <canvas id="opacityCurve"></canvas>
+        </div>
+
+    </div>
+
+    <script>
+        // Base animation class
+        class BaseAnim {
+            constructor(canvasId, drawFn, updateFn) {
+                this.canvas = document.getElementById(canvasId);
+                this.ctx = this.canvas.getContext('2d');
+                this.drawFn = drawFn;
+                this.updateFn = updateFn;
+                this.t = 0;
+                this.resize();
+                window.addEventListener('resize', this.resize.bind(this));
+                this.loop();
+            }
+            resize() {
+                this.canvas.width = this.canvas.parentElement.clientWidth;
+                this.canvas.height = this.canvas.parentElement.clientHeight;
+                this.w = this.canvas.width;
+                this.h = this.canvas.height;
+            }
+            loop() {
+                this.ctx.clearRect(0, 0, this.w, this.h);
+                this.updateFn(this);
+                this.t++;
+                this.drawFn(this);
+                requestAnimationFrame(this.loop.bind(this));
+            }
+        }
+
+        // 1. Bound-Bound Animation
+        const animBB = new BaseAnim('c_bb', (sys) => {
+            const ctx = sys.ctx;
+            const cx = sys.w / 2, cy = sys.h / 2;
+
+            // Nucleus
+            ctx.fillStyle = '#f00';
+            ctx.beginPath(); ctx.arc(cx, cy, 10, 0, Math.PI * 2); ctx.fill();
+
+            // Energy levels
+            ctx.strokeStyle = '#444';
+            ctx.beginPath(); ctx.arc(cx, cy, 40, 0, Math.PI * 2); ctx.stroke();
+            ctx.beginPath(); ctx.arc(cx, cy, 90, 0, Math.PI * 2); ctx.stroke();
+
+            // Labels
+            ctx.fillStyle = '#888';
+            ctx.font = '11px Arial';
+            ctx.fillText('n=1 (E₁)', cx + 45, cy);
+            ctx.fillText('n=2 (E₂)', cx + 95, cy);
+
+            // Electron
+            let r = 40;
+            if (sys.state === 'jumped') r = 40 + (sys.t - sys.impactTime) * 2;
+            if (r > 90) r = 90;
+
+            const angle = sys.t * 0.083;
+            const ex = cx + Math.cos(angle) * r;
+            const ey = cy + Math.sin(angle) * r;
+
+            ctx.fillStyle = '#0ff';
+            ctx.beginPath(); ctx.arc(ex, ey, 5, 0, Math.PI * 2); ctx.fill();
+
+            // Photon
+            if (sys.state === 'incoming') {
+                const px = sys.t * 5;
+                const py = cy + 50;
+
+                if (px < cx - 40) {
+                    ctx.beginPath();
+                    ctx.strokeStyle = '#ffeb3b';
+                    ctx.lineWidth = 2;
+                    ctx.moveTo(px, py);
+                    for (let i = 0; i < 60; i++) ctx.lineTo(px - i, py + Math.sin((px - i) * 0.3) * 5);
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#ffeb3b';
+                    ctx.beginPath(); ctx.arc(px, py, 3, 0, Math.PI * 2); ctx.fill();
+                }
+            }
+        }, (sys) => {
+            if (!sys.state) { sys.state = 'incoming'; }
+            if (sys.state === 'jumped' && (sys.t - sys.impactTime) > 100) {
+                sys.t = 0;
+                sys.state = 'incoming';
+            }
+            if (sys.state === 'incoming') {
+                const px = sys.t * 5;
+                const cx = sys.w / 2;
+                if (px > cx - 40) {
+                    sys.state = 'jumped';
+                    sys.impactTime = sys.t;
+                }
+            }
+        });
+
+        // 2. Bound-Free Animation
+        const animBF = new BaseAnim('c_bf', (sys) => {
+            const ctx = sys.ctx;
+            const cx = sys.w / 2, cy = sys.h / 2;
+
+            ctx.fillStyle = '#f00'; ctx.beginPath(); ctx.arc(cx, cy, 10, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = '#444'; ctx.beginPath(); ctx.arc(cx, cy, 40, 0, Math.PI * 2); ctx.stroke();
+
+            if (!sys.px) sys.px = 0;
+            if (!sys.estate) sys.estate = 'bound';
+
+            if (sys.estate === 'free' && (sys.ex > sys.w || sys.ex < 0 || sys.ey > sys.h || sys.ey < 0)) {
+                sys.t = 0; sys.px = 0; sys.estate = 'bound';
+            }
+
+            if (sys.estate === 'bound') {
+                sys.px += 8;
+                ctx.strokeStyle = '#d0f';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                let py = cy;
+                let headX = sys.px;
+                ctx.moveTo(headX, py);
+                for (let i = 0; i < 30; i++) ctx.lineTo(headX - i * 3, py + Math.sin((headX - i * 3) * 0.8) * 8);
+                ctx.stroke();
+
+                if (sys.px > cx - 35) {
+                    sys.estate = 'free';
+                    sys.ex = cx - 40; sys.ey = cy;
+                    sys.evx = 5; sys.evy = -3.3;
+                }
+            }
+
+            let ex, ey;
+            if (sys.estate === 'bound') {
+                let ang = sys.t * 0.12;
+                ex = cx + Math.cos(ang) * 40;
+                ey = cy + Math.sin(ang) * 40;
+                if (sys.px > cx - 120) {
+                    ex = cx - 40; ey = cy;
+                }
+            } else {
+                sys.ex += sys.evx;
+                sys.ey += sys.evy;
+                ex = sys.ex; ey = sys.ey;
+            }
+
+            ctx.fillStyle = '#0ff'; ctx.beginPath(); ctx.arc(ex, ey, 6, 0, Math.PI * 2); ctx.fill();
+        }, () => { });
+
+        // 3. Free-Free Animation
+        const animFF = new BaseAnim('c_ff', (sys) => {
+            const ctx = sys.ctx; const cx = sys.w / 2; const cy = sys.h / 2;
+
+            ctx.fillStyle = '#f00'; ctx.beginPath(); ctx.arc(cx, cy + 40, 15, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#fff'; ctx.font = "bold 16px Arial"; ctx.fillText("+", cx - 4, cy + 46);
+
+            if (!sys.inited) {
+                sys.ex = 0; sys.ey = cy;
+                sys.vx = 5.8; sys.vy = 0;
+                sys.emitted = false;
+                sys.inited = true;
+            }
+
+            let dx = cx - sys.ex;
+            let dy = (cy + 40) - sys.ey;
+            let distSq = dx * dx + dy * dy;
+            let F = 800 / Math.max(distSq, 100);
+            let dist = Math.sqrt(distSq);
+
+            sys.vx += (dx / dist) * F * 0.08;
+            sys.vy += (dy / dist) * F * 0.08;
+
+            sys.ex += sys.vx;
+            sys.ey += sys.vy;
+
+            ctx.fillStyle = '#0ff'; ctx.beginPath(); ctx.arc(sys.ex, sys.ey, 5, 0, Math.PI * 2); ctx.fill();
+
+            if (dist < 80 && !sys.emitted) {
+                sys.emitted = true;
+                sys.pPos = { x: sys.ex, y: sys.ey };
+            }
+
+            if (sys.emitted) {
+                sys.pPos.y -= 7;
+                ctx.strokeStyle = '#ff0';
+                ctx.beginPath(); ctx.moveTo(sys.pPos.x, sys.pPos.y);
+                ctx.lineTo(sys.pPos.x, sys.pPos.y - 20); ctx.stroke();
+
+                if (sys.pPos.y > 0) ctx.fillText("hν", sys.pPos.x + 5, sys.pPos.y);
+            }
+
+            if (sys.ex > sys.w) {
+                sys.inited = false;
+            }
+        }, () => { });
+
+        // 4. Scattering Animation
+        const animSc = new BaseAnim('c_sc', (sys) => {
+            const ctx = sys.ctx; const cx = sys.w / 2; const cy = sys.h / 2;
+
+            ctx.fillStyle = '#0ff'; ctx.beginPath(); ctx.arc(cx, cy, 8, 0, Math.PI * 2); ctx.fill();
+
+            if (!sys.px) { sys.px = 0; sys.py = cy; sys.state = 0; }
+
+            if (sys.state === 0) {
+                sys.px += 8;
+                if (sys.px > cx) sys.state = 1;
+            } else {
+                sys.px += 5;
+                sys.py -= 5;
+            }
+
+            ctx.fillStyle = '#fff';
+            ctx.beginPath(); ctx.arc(sys.px, sys.py, 4, 0, Math.PI * 2); ctx.fill();
+
+            ctx.strokeStyle = 'rgba(255,255,255,0.3)';
+            ctx.beginPath(); ctx.moveTo(sys.px - (sys.state === 0 ? 40 : 30), sys.py + (sys.state === 0 ? 0 : 30)); ctx.lineTo(sys.px, sys.py); ctx.stroke();
+
+            if (sys.px > sys.w || sys.py < 0) {
+                sys.px = 0; sys.py = cy; sys.state = 0;
+            }
+        }, () => { });
+
+        // 5. H- Animation
+        const animHm = new BaseAnim('c_hm', (sys) => {
+            const ctx = sys.ctx; const cx = sys.w / 2; const cy = sys.h / 2;
+
+            ctx.fillStyle = '#f00'; ctx.beginPath(); ctx.arc(cx, cy, 10, 0, Math.PI * 2); ctx.fill();
+
+            let a1 = sys.t * 0.05;
+            let e1x = cx + Math.cos(a1) * 30;
+            let e1y = cy + Math.sin(a1) * 30;
+            ctx.fillStyle = '#0ff'; ctx.beginPath(); ctx.arc(e1x, e1y, 5, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = '#333'; ctx.beginPath(); ctx.arc(cx, cy, 30, 0, Math.PI * 2); ctx.stroke();
+
+            if (!sys.step) { sys.step = 0; sys.e2x = 0; sys.e2y = cy + 20; }
+
+            if (sys.step === 0) {
+                sys.e2x += 4;
+                if (sys.e2x > cx + 65) sys.step = 1;
+            } else if (sys.step === 1) {
+                if (!sys.orbT) sys.orbT = 0;
+                sys.orbT += 0.05;
+                sys.e2x = cx + Math.cos(sys.orbT) * 70;
+                sys.e2y = cy + Math.sin(sys.orbT) * 70;
+
+                ctx.strokeStyle = '#442'; ctx.beginPath(); ctx.arc(cx, cy, 70, 0, Math.PI * 2); ctx.stroke();
+                ctx.fillStyle = '#fff'; ctx.fillText("H⁻", cx - 10, cy + 110);
+
+                if (sys.orbT > 4) sys.step = 2;
+            } else if (sys.step === 2) {
+                ctx.fillStyle = '#fff'; ctx.globalAlpha = 0.8;
+                ctx.beginPath(); ctx.arc(cx, cy, 60, 0, Math.PI * 2); ctx.fill();
+                ctx.globalAlpha = 1;
+                sys.step = 3;
+            } else {
+                sys.e2x += 6;
+                sys.e2y -= 3;
+                if (sys.e2x > sys.w) {
+                    sys.step = 0; sys.e2x = 0; sys.e2y = cy + 20; sys.orbT = 0;
+                }
+            }
+
+            ctx.fillStyle = '#0f0';
+            ctx.beginPath(); ctx.arc(sys.e2x, sys.e2y, 5, 0, Math.PI * 2); ctx.fill();
+        }, () => { });
+
+        // Charts
+        const bbCtx = document.getElementById('bbCrossSection').getContext('2d');
+        new Chart(bbCtx, {
+            type: 'line',
+            data: {
+                labels: ['λ₀-2Å', 'λ₀-1Å', 'λ₀', 'λ₀+1Å', 'λ₀+2Å'],
+                datasets: [{
+                    label: 'Tesir Kesiti σ(ν)',
+                    data: [0.1, 0.5, 1, 0.5, 0.1],
+                    borderColor: '#f78166',
+                    backgroundColor: 'rgba(247, 129, 102, 0.2)',
+                    fill: true,
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    title: { display: true, text: 'Bağlı-Bağlı: Çizgi Profili (Lorentz)', color: '#fff' },
+                    legend: { labels: { color: '#c9d1d9' } }
+                },
+                scales: {
+                    x: { title: { display: true, text: 'Dalga Boyu', color: '#c9d1d9' }, ticks: { color: '#8b949e' } },
+                    y: { title: { display: true, text: 'σ (keyfi birim)', color: '#c9d1d9' }, ticks: { color: '#8b949e' } }
+                }
+            }
+        });
+
+        const opCtx = document.getElementById('opacityCurve').getContext('2d');
+        new Chart(opCtx, {
+            type: 'line',
+            data: {
+                labels: ['UV', '4000Å', '5000Å', '6000Å', '7000Å', '8000Å', '10000Å'],
+                datasets: [
+                    {
+                        label: 'H⁻ (Güneş)',
+                        data: [0.2, 0.8, 1.0, 0.9, 0.7, 0.5, 0.3],
+                        borderColor: '#f78166',
+                        borderWidth: 3
+                    },
+                    {
+                        label: 'e⁻ Saçılma',
+                        data: [0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.4],
+                        borderColor: '#79c0ff',
+                        borderDash: [5, 5]
+                    },
+                    {
+                        label: 'H Bağlı-Serbest',
+                        data: [0.9, 0.3, 0.1, 0.05, 0.02, 0.01, 0.005],
+                        borderColor: '#ffd700'
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    title: { display: true, text: 'Güneş Atmosferinde Opasite Katkıları', color: '#fff' },
+                    legend: { labels: { color: '#c9d1d9' } }
+                },
+                scales: {
+                    x: { title: { display: true, text: 'Dalga Boyu', color: '#c9d1d9' }, ticks: { color: '#8b949e' } },
+                    y: { title: { display: true, text: 'Normalize Opasite', color: '#c9d1d9' }, ticks: { color: '#8b949e' } }
+                }
+            }
+        });
+    </script>
+</body>
+
+</html>
